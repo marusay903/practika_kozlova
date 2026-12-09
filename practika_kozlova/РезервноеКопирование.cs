@@ -10,6 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static System.ActivationContext;
 
 namespace practika_kozlova
 {
@@ -25,7 +26,20 @@ namespace practika_kozlova
         {
             InitializeComponent();
         }
+        private bool EnsureServerConnection()
+        {
+            if (DataBaseHelper.TestServerConnection())
+                return true;
 
+            MessageBox.Show("Не удалось подключиться к серверу MySQL (неверный пароль или параметры сервера).\nУкажите актуальные настройки подключения.",
+                "Ошибка подключения", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+            using (var connectForm = new ФормаНастройкиПодключения())
+            {
+                return connectForm.ShowDialog(this) == DialogResult.OK && connectForm.IsConnected;
+            }
+
+        }
         private void button1_Click(object sender, EventArgs e)
         {
             using (SaveFileDialog sfd = new SaveFileDialog())
@@ -46,6 +60,9 @@ namespace practika_kozlova
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+
+            if (!EnsureServerConnection())
+                return;
 
             try
             {
@@ -108,7 +125,6 @@ namespace practika_kozlova
         {
             string filePath = textBox1.Text?.Trim();
 
-            // 1. Если путь не выбран — открываем окно выбора .sql файла
             if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
             {
                 using (OpenFileDialog ofd = new OpenFileDialog())
@@ -130,7 +146,6 @@ namespace practika_kozlova
                 return;
             }
 
-            // 2. Проверка на пустой файл
             string sqlScript = File.ReadAllText(filePath, Encoding.UTF8);
             if (string.IsNullOrWhiteSpace(sqlScript))
             {
@@ -138,6 +153,10 @@ namespace practika_kozlova
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
+
+            // Проверяем пароль/подключение до выполнения восстановления; если пароль неверный — откроется ConnectForm
+            if (!EnsureServerConnection())
+                return;
 
             if (MessageBox.Show("База данных будет восстановлена из резервной копии (существующие данные будут перезаписаны).\nПродолжить?",
                 "Подтверждение восстановления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
@@ -147,8 +166,6 @@ namespace practika_kozlova
 
             try
             {
-                // Убираем имя БД из строки подключения, чтобы подключиться к самому серверу MySQL,
-                // даже если базы 'mydb' на этом компьютере ещё нет
                 var builder = new MySqlConnectionStringBuilder(DataBaseHelper.ConnectionString);
                 string dbName = string.IsNullOrWhiteSpace(builder.Database) ? "mydb" : builder.Database;
                 builder.Database = "";
@@ -157,7 +174,6 @@ namespace practika_kozlova
                 {
                     conn.Open();
 
-                    // 3. Проверяем существование БД и создаём её, если она отсутствует
                     using (MySqlCommand cmdCheck = new MySqlCommand(
                         "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @dbName", conn))
                     {
@@ -174,7 +190,6 @@ namespace practika_kozlova
                         }
                     }
 
-                    // Переключаемся на созданную/существующую БД и разворачиваем дамп
                     conn.ChangeDatabase(dbName);
                     MySqlScript script = new MySqlScript(conn, sqlScript);
                     script.Execute();
@@ -182,6 +197,12 @@ namespace practika_kozlova
 
                 MessageBox.Show($"База данных «{dbName}» успешно восстановлена из резервной копии!\nОбновите схемы в MySQL Workbench (кнопка Refresh), чтобы увидеть изменения.",
                     "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (MySqlException ex) when (ex.Number == 1045 || ex.Number == 1042)
+            {
+                // На случай если пароль сменился в процессе
+                if (EnsureServerConnection())
+                    button4_Click(sender, e);
             }
             catch (Exception ex)
             {

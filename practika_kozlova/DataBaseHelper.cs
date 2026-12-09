@@ -10,7 +10,90 @@ namespace PR32
 {
     public static class DataBaseHelper
     {
-        // --- МЕТОД ХЭШИРОВАНИЯ ПАРОЛЯ (SHA-256) ---
+
+        private static string _connectionString;
+
+        public static string ConnectionString
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_connectionString))
+                {
+                    var cs = ConfigurationManager.ConnectionStrings["DefaultConnection"]?.ConnectionString;
+                    _connectionString = !string.IsNullOrWhiteSpace(cs)
+                        ? cs
+                        : "server=localhost;port=3306;user=root;password=root;database=mydb;";
+                }
+                return _connectionString;
+            }
+            set
+            {
+                _connectionString = value;
+            }
+        }
+
+        public static string connectionString => ConnectionString;
+
+        // Сохраняет новую строку подключения в .exe.config, чтобы настройки не сбрасывались при перезапуске
+        public static void SaveConnectionString(string newConnString)
+        {
+            ConnectionString = newConnString;
+            try
+            {
+                Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+                if (config.ConnectionStrings.ConnectionStrings["DefaultConnection"] != null)
+                {
+                    config.ConnectionStrings.ConnectionStrings["DefaultConnection"].ConnectionString = newConnString;
+                }
+                else
+                {
+                    config.ConnectionStrings.ConnectionStrings.Add(
+                        new ConnectionStringSettings("DefaultConnection", newConnString, "MySql.Data.MySqlClient"));
+                }
+                config.Save(ConfigurationSaveMode.Modified);
+                ConfigurationManager.RefreshSection("connectionStrings");
+            }
+            catch
+            {
+                // Если файл конфигурации защищён от записи, настройки останутся активными в текущей сессии
+            }
+        }
+
+        // Проверка подключения к серверу MySQL (даже если самой БД mydb ещё нет)
+        public static bool TestServerConnection(string connString = null)
+        {
+            try
+            {
+                var builder = new MySqlConnectionStringBuilder(connString ?? ConnectionString);
+                builder.Database = ""; // Проверяем сам сервер и логин/пароль
+                using (var connection = new MySqlConnection(builder.ConnectionString))
+                {
+                    connection.Open();
+                    return true;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public static bool TestConnection()
+        {
+            try
+            {
+                using (var connection = new MySqlConnection(ConnectionString))
+                {
+                    connection.Open();
+                    return true;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         public static string HashPassword(string password)
         {
             if (string.IsNullOrEmpty(password)) return "";
@@ -23,7 +106,7 @@ namespace PR32
                 return sb.ToString();
             }
         }
-        // Открывает форму роли и закрывает текущую форму
+
         public static void ReturnToRoleForm(System.Windows.Forms.Form currentForm)
         {
             System.Windows.Forms.Form roleForm = null;
@@ -41,6 +124,7 @@ namespace PR32
             roleForm.Show();
             currentForm.Hide();
         }
+
         public static System.Data.DataTable GetTable(string query)
         {
             var dt = new System.Data.DataTable();
@@ -85,31 +169,7 @@ namespace PR32
                 return 0;
             }
         }
-        public static readonly string ConnectionString =
-            "server=localhost;" +
-            "port=3306;" +
-            "user=root;" +
-            "password=root;" +
-            "database=mydb;";
-        public static string connectionString
-        {
-            get { return ConnectionString; }
-        }
-        public static bool TestConnection()
-        {
-            try
-            {
-                using (var connection = new MySqlConnection(ConnectionString))
-                {
-                    connection.Open();
-                    return true;
-                }
-            }
-            catch
-            {
-                return false;
-            }
-        }
+
         public static System.Data.DataTable GetTable(string query, params MySqlParameter[] parameters)
         {
             var dt = new System.Data.DataTable();
@@ -134,13 +194,15 @@ namespace PR32
             }
             return dt;
         }
+
         public static MySqlConnection GetConnection()
         {
             return new MySqlConnection(ConnectionString);
         }
+
         public static int CurrentUserId { get; set; } = 0;
-        public static string CurrentUserFullName { get;  set; } = "";
-        public static int CurrentUserRole { get;  set; } = 0;
+        public static string CurrentUserFullName { get; set; } = "";
+        public static int CurrentUserRole { get; set; } = 0;
 
         public static bool AuthenticateUser(string login, string password)
         {
@@ -148,7 +210,7 @@ namespace PR32
             {
                 using (var connection = GetConnection())
                 {
-                    connection.Open(); 
+                    connection.Open();
 
                     string query = "SELECT users_id, users_fio, users_role_id FROM users " +
                                    "WHERE users_login = @login AND users_password = @password";
