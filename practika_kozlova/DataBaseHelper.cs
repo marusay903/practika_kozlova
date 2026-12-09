@@ -4,7 +4,6 @@ using System.Configuration;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Forms;
-using static Mysqlx.Datatypes.Scalar.Types;
 
 namespace PR32
 {
@@ -31,6 +30,24 @@ namespace PR32
                 _connectionString = value;
             }
         }
+        public static bool ConnectionAsked { get; set; } = false;
+
+        public static void AskConnectionSetup(Form owner)
+        {
+            if (CurrentUserRole != 1) return; // Доступно только администратору
+            if (ConnectionAsked) return;
+            ConnectionAsked = true;
+
+            if (MessageBox.Show("Хотите настроить подключение к базе данных?", "Настройка подключения",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                using (var connectForm = new practika_kozlova.ФормаНастройкиПодключения())
+                {
+                    connectForm.ShowDialog(owner);
+                }
+            }
+        }
+
 
         public static string connectionString => ConnectionString;
 
@@ -247,6 +264,7 @@ namespace PR32
             CurrentUserId = 0;
             CurrentUserFullName = "";
             CurrentUserRole = 0;
+            ConnectionAsked = false;
         }
     }
 }

@@ -181,7 +181,7 @@
             this.MinimumSize = new System.Drawing.Size(424, 489);
             this.Name = "ФормаНастройкиПодключения";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "ФормаНайстройкиПодключения";
+            this.Text = "Форма найстройки подключения";
             this.ResumeLayout(false);
             this.PerformLayout();
 

@@ -163,6 +163,7 @@ namespace practika_kozlova
             this.Name = "Админ";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Форма Администратора";
+            this.Load += new System.EventHandler(this.Админ_Load);
             this.ResumeLayout(false);
 
         }

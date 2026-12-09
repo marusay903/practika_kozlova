@@ -1,4 +1,5 @@
-﻿using System;
+﻿using PR32;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -16,7 +17,10 @@ namespace practika_kozlova
         {
             InitializeComponent();
         }
-
+        private void Админ_Load(object sender, EventArgs e)
+        {
+            DataBaseHelper.AskConnectionSetup(this);
+        }
         private void button6_Click(object sender, EventArgs e)
         {
             Авторизация auth = new Авторизация();

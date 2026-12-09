@@ -26,20 +26,6 @@ namespace practika_kozlova
         {
             InitializeComponent();
         }
-        private bool EnsureServerConnection()
-        {
-            if (DataBaseHelper.TestServerConnection())
-                return true;
-
-            MessageBox.Show("Не удалось подключиться к серверу MySQL (неверный пароль или параметры сервера).\nУкажите актуальные настройки подключения.",
-                "Ошибка подключения", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-
-            using (var connectForm = new ФормаНастройкиПодключения())
-            {
-                return connectForm.ShowDialog(this) == DialogResult.OK && connectForm.IsConnected;
-            }
-
-        }
         private void button1_Click(object sender, EventArgs e)
         {
             using (SaveFileDialog sfd = new SaveFileDialog())
@@ -60,9 +46,6 @@ namespace practika_kozlova
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-
-            if (!EnsureServerConnection())
-                return;
 
             try
             {
@@ -154,10 +137,6 @@ namespace practika_kozlova
                 return;
             }
 
-            // Проверяем пароль/подключение до выполнения восстановления; если пароль неверный — откроется ConnectForm
-            if (!EnsureServerConnection())
-                return;
-
             if (MessageBox.Show("База данных будет восстановлена из резервной копии (существующие данные будут перезаписаны).\nПродолжить?",
                 "Подтверждение восстановления", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
             {
@@ -197,12 +176,6 @@ namespace practika_kozlova
 
                 MessageBox.Show($"База данных «{dbName}» успешно восстановлена из резервной копии!\nОбновите схемы в MySQL Workbench (кнопка Refresh), чтобы увидеть изменения.",
                     "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            catch (MySqlException ex) when (ex.Number == 1045 || ex.Number == 1042)
-            {
-                // На случай если пароль сменился в процессе
-                if (EnsureServerConnection())
-                    button4_Click(sender, e);
             }
             catch (Exception ex)
             {

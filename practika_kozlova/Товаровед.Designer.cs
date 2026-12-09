@@ -180,7 +180,6 @@ namespace practika_kozlova
             this.Name = "Товаровед";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Форма Товароведа";
-            this.Load += new System.EventHandler(this.Товаровед_Load);
             this.ResumeLayout(false);
 
         }
