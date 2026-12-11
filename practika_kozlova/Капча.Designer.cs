@@ -44,7 +44,7 @@ namespace practika_kozlova
             // 
             this.textBox1.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
             this.textBox1.Font = new System.Drawing.Font("Georgia", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.textBox1.Location = new System.Drawing.Point(212, 346);
+            this.textBox1.Location = new System.Drawing.Point(211, 317);
             this.textBox1.Name = "textBox1";
             this.textBox1.Size = new System.Drawing.Size(165, 26);
             this.textBox1.TabIndex = 11;
@@ -55,9 +55,9 @@ namespace practika_kozlova
             this.button1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.button1.Font = new System.Drawing.Font("Georgia", 14.25F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.button1.ForeColor = System.Drawing.Color.DarkGreen;
-            this.button1.Location = new System.Drawing.Point(212, 378);
+            this.button1.Location = new System.Drawing.Point(198, 366);
             this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(165, 46);
+            this.button1.Size = new System.Drawing.Size(199, 58);
             this.button1.TabIndex = 10;
             this.button1.Text = "Отправить";
             this.button1.UseVisualStyleBackColor = true;
