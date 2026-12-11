@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
-
+//Форма Капча
 namespace practika_kozlova
 {
     public partial class Капча : Form
