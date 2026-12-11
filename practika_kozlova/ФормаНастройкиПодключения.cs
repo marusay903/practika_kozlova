@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-
+//форма настройки подключения
 namespace practika_kozlova
 {
     public partial class ФормаНастройкиПодключения : Form
