@@ -14,7 +14,8 @@ namespace practika_kozlova
             { "captcha2", "B78Q" },
             { "captcha3", "B5NT" },
             { "captcha4", "P3XQ" },
-            { "captcha5", "F4WZ" }
+            { "captcha5", "F4WZ" },
+            { "captcha6", "B5Q9" }
         };
 
         private string currentCaptchaAnswer = null;
