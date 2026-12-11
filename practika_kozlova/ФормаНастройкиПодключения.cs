@@ -9,7 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-
+//форма настройки подключения
 namespace practika_kozlova
 {
     public partial class ФормаНастройкиПодключения : Form
@@ -53,7 +53,7 @@ namespace practika_kozlova
             };
             return builder.ConnectionString;
         }
-
+        //кнопка для установления подключения
         private void button1_Click(object sender, EventArgs e)
         {
             if(string.IsNullOrWhiteSpace(textBox1.Text) ||
@@ -83,7 +83,7 @@ namespace practika_kozlova
                     "Ошибка подключения", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
+        //кнопка для выхода
         private void button2_Click(object sender, EventArgs e)
         {
             this.DialogResult = DialogResult.Cancel;
